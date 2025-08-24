@@ -1,97 +1,68 @@
-# Конфигурация для дообучения языковых моделей
-
-# Настройки модели
 model:
-  name: "deepseek-ai/deepseek-coder-1.3b-instruct"  # Название модели из HuggingFace или локальный путь
-  path: "deepseek-coder-1.3b-instruct"  # Локальный путь к модели (уже скачанной)
-  use_flash_attention: false  # Использовать Flash Attention 2 (требует специальную установку)
-  trust_remote_code: true  # Доверять удаленному коду модели
-  device_map: "auto"  # Автоматическое распределение по устройствам
-  torch_dtype: "float16"  # Тип данных: float16, bfloat16, float32
-  
-  # Настройки квантизации (для экономии памяти)
-  use_4bit: false  # Использовать 4-битную квантизацию
-  use_8bit: false  # Использовать 8-битную квантизацию
+  name: "deepseek-ai/deepseek-coder-1.3b-instruct"
+  path: "deepseek-coder-1.3b-instruct"
+  use_flash_attention: false
+  trust_remote_code: true
+  device_map: "auto"
+  torch_dtype: "float16"
+  use_4bit: false
+  use_8bit: false
   bnb_4bit_compute_dtype: "float16"
-  bnb_4bit_quant_type: "nf4"  # nf4 или fp4
+  bnb_4bit_quant_type: "nf4"
   bnb_4bit_use_double_quant: true
-
-# Настройки данных
 data:
-  dataset_path: "datasets/instruction_dataset.json"  # Путь к датасету
-  dataset_type: "instruction"  # Тип: instruction, chat, completion
-  max_length: 2048  # Максимальная длина последовательности
-  train_split: 0.9  # Соотношение train/eval
-  shuffle: true  # Перемешивать данные
-  seed: 42  # Seed для воспроизводимости
-  
-  # Шаблоны форматирования (можно настроить под свои нужды)
+  dataset_path: "datasets/instruction_dataset.json"
+  dataset_type: "instruction"
+  max_length: 2048
+  train_split: 0.9
+  shuffle: true
+  seed: 42
   instruction_template: |
-    ### Instruction:
     {instruction}
-    
-    ### Response:
     {response}
-  
   chat_template: |
     User: {user}
     Assistant: {assistant}
-  
   completion_template: "{text}"
-
-# Настройки обучения
 training:
-  output_dir: "outputs"  # Директория для сохранения результатов
-  method: "lora"  # Метод обучения: full, lora, qlora
-  
-  # Основные гиперпараметры
-  num_epochs: 3  # Количество эпох
-  batch_size: 4  # Размер батча на устройство
-  gradient_accumulation_steps: 4  # Шаги накопления градиентов
-  learning_rate: 2e-4  # Скорость обучения
-  warmup_ratio: 0.1  # Доля шагов для прогрева
-  weight_decay: 0.01  # Регуляризация весов
-  
-  # Параметры LoRA (используются только для методов lora/qlora)
+  output_dir: "outputs"
+  method: "lora"
+  num_epochs: 3
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2e-4
+  warmup_ratio: 0.1
+  weight_decay: 0.01
   lora:
-    r: 16  # Ранг LoRA
-    alpha: 32  # Альфа LoRA
-    dropout: 0.1  # Dropout для LoRA
-    target_modules:  # Модули для применения LoRA
+    r: 16
+    alpha: 32
+    dropout: 0.1
+    target_modules:
       - "q_proj"
       - "v_proj"
       - "k_proj"
       - "o_proj"
-    bias: "none"  # none, all, lora_only
-  
-  # Оптимизация памяти и скорости
-  gradient_checkpointing: true  # Экономия памяти
-  fp16: true  # Использовать FP16 (быстрее на NVIDIA)
-  bf16: false  # Использовать BF16 (лучше для больших моделей)
-  tf32: true  # Использовать TF32 на Ampere GPU
-  optim: "adamw_torch"  # Оптимизатор
-  lr_scheduler_type: "cosine"  # Планировщик: linear, cosine, constant
-  
-  # Сохранение и логирование
-  save_steps: 100  # Сохранять каждые N шагов
-  eval_steps: 100  # Оценивать каждые N шагов
-  logging_steps: 10  # Логировать каждые N шагов
-  save_total_limit: 3  # Максимум сохраненных чекпоинтов
-  load_best_model_at_end: true  # Загрузить лучшую модель в конце
-  metric_for_best_model: "loss"  # Метрика для выбора лучшей модели
-  greater_is_better: false  # Меньше = лучше для loss
-  
-  # Дополнительные параметры
-  max_grad_norm: 1.0  # Обрезка градиентов
-  seed: 42  # Seed для воспроизводимости
-  dataloader_num_workers: 0  # Количество воркеров для загрузки данных
-  resume_from_checkpoint: null  # Путь к чекпоинту для продолжения
-  push_to_hub: false  # Загрузить на HuggingFace Hub
-  hub_model_id: null  # ID модели на Hub
-
-# Настройки для разных типов GPU
+    bias: "none"
+  gradient_checkpointing: true
+  fp16: true
+  bf16: false
+  tf32: true
+  optim: "adamw_torch"
+  lr_scheduler_type: "cosine"
+  save_steps: 100
+  eval_steps: 100
+  logging_steps: 10
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "loss"
+  greater_is_better: false
+  max_grad_norm: 1.0
+  seed: 42
+  dataloader_num_workers: 0
+  resume_from_checkpoint: null
+  push_to_hub: false
+  hub_model_id: null
 gpu_configs:
-  # Для слабых GPU (< 8GB VRAM)
   low_vram:
     method: "qlora"
     batch_size: 1
@@ -99,8 +70,6 @@ gpu_configs:
     gradient_checkpointing: true
     fp16: true
     max_length: 512
-  
-  # Для средних GPU (8-16GB VRAM)
   medium_vram:
     method: "lora"
     batch_size: 2
@@ -108,8 +77,6 @@ gpu_configs:
     gradient_checkpointing: true
     fp16: true
     max_length: 1024
-  
-  # Для мощных GPU (> 16GB VRAM)
   high_vram:
     method: "lora"
     batch_size: 4
@@ -117,8 +84,6 @@ gpu_configs:
     gradient_checkpointing: false
     fp16: true
     max_length: 2048
-  
-  # Для CPU (очень медленно)
   cpu_only:
     method: "lora"
     batch_size: 1
@@ -126,10 +91,7 @@ gpu_configs:
     gradient_checkpointing: false
     fp16: false
     max_length: 256
-
-# Примеры команд запуска
 examples:
-  # Базовое обучение с LoRA
   basic_lora: |
     python train_model.py \
       --dataset_path datasets/instruction_dataset.json \
@@ -138,8 +100,6 @@ examples:
       --num_epochs 3 \
       --batch_size 4 \
       --learning_rate 2e-4
-  
-  # Обучение с квантизацией (для слабых GPU)
   qlora_training: |
     python train_model.py \
       --dataset_path datasets/instruction_dataset.json \
@@ -149,8 +109,6 @@ examples:
       --batch_size 1 \
       --gradient_accumulation_steps 16 \
       --max_length 512
-  
-  # Полное дообучение (требует много памяти)
   full_finetuning: |
     python train_model.py \
       --dataset_path datasets/instruction_dataset.json \
@@ -159,16 +117,12 @@ examples:
       --num_epochs 1 \
       --batch_size 1 \
       --gradient_accumulation_steps 32
-  
-  # Обучение на chat данных
   chat_training: |
     python train_model.py \
       --dataset_path datasets/chat_dataset.json \
       --dataset_type chat \
       --method lora \
       --num_epochs 3
-  
-  # Продолжение обучения с чекпоинта
   resume_training: |
     python train_model.py \
       --dataset_path datasets/instruction_dataset.json \
