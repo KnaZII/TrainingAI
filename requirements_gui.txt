@@ -1,0 +1,12 @@
+# Основные зависимости для GUI приложения
+torch-directml>=0.2.0
+transformers>=4.35.0
+peft>=0.6.0
+datasets>=2.14.0
+tqdm>=4.66.0
+numpy>=1.24.0
+
+# GUI уже встроен в Python (tkinter)
+# Дополнительные утилиты
+sentencepiece>=0.1.99
+protobuf>=3.20.0
